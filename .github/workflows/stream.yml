@@ -3,7 +3,8 @@ on:
   workflow_dispatch:
 env:
   AUDIO_DELAY_MS: "4000"
-  DRIVE_IDS: "1FokDvd404uT8XkTHS-cksaHxOGXiwFbB 1RiJdcv1-LFGBqxi3C8HA4EAuPkz6Ovyr"
+  MEDIA_VERSION: "v3-almulk"
+  DRIVE_IDS: "1bMwUY3Fd2IclHCv26kIiCpNmSLtzv00e 1FokDvd404uT8XkTHS-cksaHxOGXiwFbB 1RiJdcv1-LFGBqxi3C8HA4EAuPkz6Ovyr"
 jobs:
   stream:
     runs-on: ubuntu-latest
@@ -11,19 +12,31 @@ jobs:
     steps:
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: Download videos and build playlist
+      - name: Cache normalized media
+        id: media
+        uses: actions/cache@v4
+        with:
+          path: media
+          key: media-${{ env.MEDIA_VERSION }}
+      - name: Download and normalize media
+        if: steps.media.outputs.cache-hit != 'true'
         run: |
           set -e
+          mkdir -p media
           i=0
-          : > list.txt
           for id in $DRIVE_IDS; do
             i=$((i+1))
-            f="src$i.mp4"
-            curl -sL -o "$f" "https://drive.google.com/uc?export=download&id=${id}"
-            [ $(stat -c%s "$f") -gt 10000000 ] || (echo "download failed for $id" && exit 1)
-            echo "file 'src$i.mp4'" >> list.txt
-            echo "got $id -> $f"
+            curl -sL --max-time 600 --retry 3 -o "raw$i.mp4" "https://drive.google.com/uc?export=download&id=${id}"
+            [ $(stat -c%s "raw$i.mp4") -gt 10000000 ] || (echo "download failed for $id" && exit 1)
+            ffmpeg -y -hide_banner -loglevel error -i "raw$i.mp4" -vf "fps=15,setsar=1" -c:v libx264 -preset veryfast -g 30 -pix_fmt yuv420p -c:a aac -b:a 128k -ar 44100 -ac 2 "media/norm$i.mp4"
+            rm -f "raw$i.mp4"
+            echo "normalized $id -> media/norm$i.mp4"
           done
+      - name: Build playlist
+        run: |
+          set -e
+          : > list.txt
+          for f in media/norm*.mp4; do echo "file '$f'" >> list.txt; done
           cat list.txt
           ffmpeg -y -hide_banner -loglevel error -f concat -safe 0 -i list.txt -c copy playlist.mp4
           ffmpeg -y -hide_banner -loglevel error -i playlist.mp4 -c:v copy -af "adelay=${AUDIO_DELAY_MS}|${AUDIO_DELAY_MS}" -c:a aac -b:a 128k -ar 44100 -ac 2 -shortest final.mp4
