@@ -25,7 +25,7 @@ jobs:
           done
           cat list.txt
           ffmpeg -y -hide_banner -loglevel error -f concat -safe 0 -i list.txt -c copy playlist.mp4
-          ffmpeg -y -hide_banner -loglevel error -i playlist.mp4 -c:v copy -af "adelay=1500|1500" -c:a aac -b:a 128k -ar 44100 -ac 2 -shortest final.mp4
+          ffmpeg -y -hide_banner -loglevel error -i playlist.mp4 -c:v copy -af "adelay=3500|3500" -c:a aac -b:a 128k -ar 44100 -ac 2 -shortest final.mp4
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 final.mp4
           [ $(stat -c%s final.mp4) -gt 20000000 ] || (echo "playlist too small" && exit 1)
       - name: Stream loop
