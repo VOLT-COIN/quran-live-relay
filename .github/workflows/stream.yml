@@ -1,0 +1,16 @@
+name: Quran live relay
+on:
+  workflow_dispatch:
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stream loop
+        run: |
+          END=$((SECONDS + 19800))
+          while [ $SECONDS -lt $END ]; do
+            ffmpeg -hide_banner -loglevel error -re -stream_loop -1 -i video.mp4 -c:v libx264 -preset veryfast -tune zerolatency -b:v 1800k -maxrate 2200k -bufsize 3600k -g 30 -r 15 -pix_fmt yuv420p -c:a aac -b:a 96k -ar 44100 -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${{ secrets.STREAM_KEY }}" || true
+            sleep 5
+          done
