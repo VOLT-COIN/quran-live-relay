@@ -2,7 +2,7 @@ name: Quran live relay
 on:
   workflow_dispatch:
 env:
-  DRIVE_IDS: "1OpYV8V7kT_a51j6r42TGANxwxlAkuSWX 1_whVMh_1YGbiRT3auaDBPEE3qSjnh0Ci"
+  DRIVE_IDS: "1FokDvd404uT8XkTHS-cksaHxOGXiwFbB 1RiJdcv1-LFGBqxi3C8HA4EAuPkz6Ovyr"
 jobs:
   stream:
     runs-on: ubuntu-latest
