@@ -1,6 +1,8 @@
 name: Quran live relay
 on:
   workflow_dispatch:
+env:
+  DRIVE_ID: 1XxVx-P8BOLAw41-IRro9mVeK5jjYST5v
 jobs:
   stream:
     runs-on: ubuntu-latest
@@ -10,7 +12,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Download video
         run: |
-          curl -sL -o video.mp4 "https://drive.google.com/uc?export=download&id=1XxVx-P8BOLAw41-IRro9mVeK5jjYST5v"
+          curl -sL -o video.mp4 "https://drive.google.com/uc?export=download&id=${DRIVE_ID}"
           ls -la video.mp4
           [ $(stat -c%s video.mp4) -gt 10000000 ] || (echo "download failed" && exit 1)
       - name: Stream loop
