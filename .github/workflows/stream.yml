@@ -2,7 +2,7 @@ name: Quran live relay
 on:
   workflow_dispatch:
 env:
-  DRIVE_ID: 1OpYV8V7kT_a51j6r42TGANxwxlAkuSWX
+  DRIVE_IDS: "1OpYV8V7kT_a51j6r42TGANxwxlAkuSWX 1_whVMh_1YGbiRT3auaDBPEE3qSjnh0Ci"
 jobs:
   stream:
     runs-on: ubuntu-latest
@@ -10,15 +10,27 @@ jobs:
     steps:
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: Download video
+      - name: Download videos and build playlist
         run: |
-          curl -sL -o video.mp4 "https://drive.google.com/uc?export=download&id=${DRIVE_ID}"
-          ls -la video.mp4
-          [ $(stat -c%s video.mp4) -gt 10000000 ] || (echo "download failed" && exit 1)
+          set -e
+          i=0
+          : > list.txt
+          for id in $DRIVE_IDS; do
+            i=$((i+1))
+            f="src$i.mp4"
+            curl -sL -o "$f" "https://drive.google.com/uc?export=download&id=${id}"
+            [ $(stat -c%s "$f") -gt 10000000 ] || (echo "download failed for $id" && exit 1)
+            echo "file 'src$i.mp4'" >> list.txt
+            echo "got $id -> $f"
+          done
+          cat list.txt
+          ffmpeg -y -hide_banner -loglevel error -f concat -safe 0 -i list.txt -c copy playlist.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 playlist.mp4
+          [ $(stat -c%s playlist.mp4) -gt 20000000 ] || (echo "playlist too small" && exit 1)
       - name: Stream loop
         run: |
           END=$((SECONDS + 19800))
           while [ $SECONDS -lt $END ]; do
-            ffmpeg -hide_banner -loglevel error -re -stream_loop -1 -i video.mp4 -c:v libx264 -preset veryfast -tune zerolatency -b:v 1800k -maxrate 2200k -bufsize 3600k -g 30 -r 15 -pix_fmt yuv420p -c:a aac -b:a 96k -ar 44100 -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${{ secrets.STREAM_KEY }}" || true
+            ffmpeg -hide_banner -loglevel error -re -stream_loop -1 -i playlist.mp4 -c:v libx264 -preset veryfast -tune zerolatency -b:v 1800k -maxrate 2200k -bufsize 3600k -g 30 -r 15 -pix_fmt yuv420p -c:a aac -b:a 96k -ar 44100 -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${{ secrets.STREAM_KEY }}" || true
             sleep 5
           done
