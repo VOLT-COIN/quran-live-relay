@@ -31,6 +31,6 @@ jobs:
         run: |
           END=$((SECONDS + 19800))
           while [ $SECONDS -lt $END ]; do
-            ffmpeg -hide_banner -loglevel error -re -stream_loop -1 -i playlist.mp4 -c:v libx264 -preset veryfast -tune zerolatency -b:v 1800k -maxrate 2200k -bufsize 3600k -g 30 -r 15 -pix_fmt yuv420p -c:a aac -b:a 96k -ar 44100 -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${{ secrets.STREAM_KEY }}" || true
+            ffmpeg -hide_banner -loglevel error -re -stream_loop -1 -i playlist.mp4 -vf setsar=1 -aspect 9:16 -c:v libx264 -preset veryfast -tune zerolatency -b:v 1800k -maxrate 2200k -bufsize 3600k -g 30 -r 15 -pix_fmt yuv420p -c:a aac -b:a 96k -ar 44100 -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${{ secrets.STREAM_KEY }}" || true
             sleep 5
           done
