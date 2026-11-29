@@ -8,12 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
-      - name: Install static ffmpeg
-        run: |
-          curl -sL -o ff.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz
-          tar xf ff.tar.xz
-          mv ffmpeg-*-amd64-static/ffmpeg ffmpeg-*-amd64-static/ffprobe .
-          ./ffmpeg -version | head -1
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Download video
         run: |
           curl -sL -o video.mp4 "https://drive.google.com/uc?export=download&id=${DRIVE_ID}"
@@ -23,6 +19,6 @@ jobs:
         run: |
           END=$((SECONDS + 19800))
           while [ $SECONDS -lt $END ]; do
-            ./ffmpeg -hide_banner -loglevel error -re -stream_loop -1 -i video.mp4 -c:v libx264 -preset veryfast -tune zerolatency -b:v 1800k -maxrate 2200k -bufsize 3600k -g 30 -r 15 -pix_fmt yuv420p -c:a aac -b:a 96k -ar 44100 -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${{ secrets.STREAM_KEY }}" || true
+            ffmpeg -hide_banner -loglevel error -re -stream_loop -1 -i video.mp4 -c:v libx264 -preset veryfast -tune zerolatency -b:v 1800k -maxrate 2200k -bufsize 3600k -g 30 -r 15 -pix_fmt yuv420p -c:a aac -b:a 96k -ar 44100 -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${{ secrets.STREAM_KEY }}" || true
             sleep 5
           done
