@@ -6,8 +6,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Download video
-        run: curl -sL -o video.mp4 "https://drive.google.com/uc?export=download&id=1XxVx-P8BOLAw41-IRro9mVeK5jjYST5v" && ls -la video.mp4
+        run: |
+          curl -sL -o video.mp4 "https://drive.google.com/uc?export=download&id=1XxVx-P8BOLAw41-IRro9mVeK5jjYST5v"
+          ls -la video.mp4
+          [ $(stat -c%s video.mp4) -gt 10000000 ] || (echo "download failed" && exit 1)
       - name: Stream loop
         run: |
           END=$((SECONDS + 19800))
