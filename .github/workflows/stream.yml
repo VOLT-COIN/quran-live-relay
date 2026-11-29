@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
 env:
   AUDIO_DELAY_MS: "4000"
-  MEDIA_VERSION: "v4-mujawwad-only"
-  DRIVE_IDS: "1bMwUY3Fd2IclHCv26kIiCpNmSLtzv00e"
+  MEDIA_VERSION: "v4-mujawwad-only-multi"
+  DRIVE_IDS: "1bMwUY3Fd2IclHCv26kIiCpNmSLtzv00e 1ZWj8L5idL9z9t2gTmpMB-5N1h7SjlGK6 1gtJxRasM7Tb692owNi4yjPktBe-x5qJ8 1RwjKkO_LqTM_CwJlCNNUYEgDrp66xehd"
 jobs:
   stream:
     runs-on: ubuntu-latest
